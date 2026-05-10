@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TONKUNG STORE | Official</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700;900&display=swap');
+        
+        :root {
+            --primary: linear-gradient(135deg, #6366f1, #a855f7);
+            --bg-dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            background: var(--bg-dark); 
+            color: #f1f5f9; 
+            margin: 0; 
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at top right, rgba(99, 102, 241, 0.1), transparent);
+        }
+
+        .glass-nav {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0 0 25px 25px;
+        }
+
+        .product-card {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: #a855f7;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.2);
+        }
+
+        .btn-main {
+            background: var(--primary);
+            border-radius: 18px;
+            font-weight: 700;
+            transition: 0.2s;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-main:active { transform: scale(0.95); }
+
+        .hidden { display: none; }
+
+        input {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            padding: 14px;
+            border-radius: 18px;
+            width: 100%;
+            outline: none;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .neon-text {
+            background: var(--primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body onload="initSystem()">
+
+    <!-- Header Navigation -->
+    <nav class="glass-nav sticky top-0 z-50 p-4 shadow-xl">
+        <div class="max-w-6xl mx-auto flex flex-col items-center">
+            <div class="flex flex-col items-center cursor-pointer" onclick="showPage('home')">
+                <h1 class="text-2xl font-black italic tracking-tight">TONKUNG <span class="neon-text">STORE</span></h1>
+                <span class="text-[9px] uppercase tracking-[0.4em] text-slate-400">Next-Gen Marketplace</span>
+            </div>
+            <div id="nav-right" class="mt-4 flex gap-3 items-center"></div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="page-home" class="max-w-6xl mx-auto p-4 mb-20">
+        <div class="text-center my-10">
+            <h2 class="text-2xl font-bold uppercase italic">Best <span class="neon-text">Deals</span></h2>
+            <p class="text-[10px] text-slate-500 mt-1 uppercase tracking-widest">Select your premium product</p>
+        </div>
+        <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+    </div>
+
+    <!-- Login/Register Page -->
+    <div id="page-auth" class="hidden max-w-[340px] mx-auto p-10 mt-10 bg-slate-900/80 rounded-[3rem] border border-white/10 text-center shadow-2xl">
+        <h2 id="auth-title" class="text-2xl font-black mb-8 neon-text uppercase">Login</h2>
+        <div class="space-y-4">
+            <input type="text" id="auth-user" placeholder="Username">
+            <input type="password" id="auth-pass" placeholder="Password">
+            <button onclick="handleAuth()" class="btn-main w-full py-4 uppercase text-xs tracking-widest mt-2">ยืนยัน</button>
+            <button onclick="toggleAuth()" id="auth-toggle-text" class="w-full text-xs text-slate-500 mt-6 underline uppercase">สมัครสมาชิกใหม่</button>
+        </div>
+    </div>
+
+    <!-- Admin Page -->
+    <div id="page-admin" class="hidden max-w-4xl mx-auto p-6 pb-20">
+        <h2 class="text-2xl font-black neon-text text-center mb-10 uppercase">Admin Management</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-slate-800/50 p-8 rounded-[2.5rem] border border-white/5 space-y-4">
+                <h3 class="font-bold text-center border-b border-white/10 pb-3">ADD NEW PRODUCT</h3>
+                <input type="text" id="adm-p-name" placeholder="ชื่อสินค้า">
+                <input type="number" id="adm-p-price" placeholder="ราคา">
+                <input type="text" id="adm-p-img" placeholder="ลิงก์รูป (URL)">
+                <input type="text" id="adm-p-code" placeholder="รหัสสินค้า">
+                <button onclick="addProduct()" class="btn-main w-full py-3 text-xs uppercase">เพิ่มลงร้านค้า</button>
+            </div>
+            <div class="bg-slate-800/50 p-8 rounded-[2.5rem] border border-white/5 space-y-4">
+                <h3 class="font-bold text-center border-b border-white/10 pb-3 text-green-400">RECHARGE USER</h3>
+                <input type="text" id="adm-target-user" placeholder="ระบุชื่อ Username">
+                <input type="number" id="adm-amount" placeholder="ระบุจำนวนเงิน">
+                <button onclick="addMoney()" class="w-full py-3 bg-green-600 rounded-[18px] font-bold text-xs uppercase">ยืนยันการเติม</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Page -->
+    <div id="page-profile" class="hidden max-w-[320px] mx-auto p-10 mt-10 bg-slate-900 rounded-[3rem] text-center border border-white/10 shadow-2xl">
+        <div class="w-24 h-24 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <i class="fa fa-user text-4xl text-white"></i>
+        </div>
+        <h2 id="pro-name" class="text-2xl font-black mb-1 uppercase tracking-tighter">USER</h2>
+        <div class="bg-black/40 p-6 rounded-[2rem] my-8 border border-white/5">
+            <p class="text-slate-500 text-[10px] uppercase font-bold mb-1 tracking-widest">Available Balance</p>
+            <p class="text-4xl font-black neon-text">฿<span id="pro-balance">0.00</span></p>
+        </div>
+        <button onclick="logout()" class="w-full py-4 rounded-2xl bg-red-500/10 text-red-500 font-bold border border-red-500/20 uppercase text-[10px] tracking-widest hover:bg-red-500 hover:text-white transition">Sign Out</button>
+    </div>
+
+    <script>
+        let app = {
+            users: JSON.parse(localStorage.getItem('tk_users')) || [{user:'Tain34', pass:'23271143', balance:0, role:'admin'}],
+            products: JSON.parse(localStorage.getItem('tk_products')) || [],
+            currentUser: null, isLogin: true
+        };
+
+        const save = () => {
+            localStorage.setItem('tk_users', JSON.stringify(app.users));
+            localStorage.setItem('tk_products', JSON.stringify(app.products));
+        };
+
+        function initSystem() { updateNav(); showPage('home'); }
+
+        function showPage(p) {
+            ['home','auth','admin','profile'].forEach(id => document.getElementById('page-'+id).classList.add('hidden'));
+            document.getElementById('page-'+p).classList.remove('hidden');
+            if(p==='home') renderHome();
+            if(p==='profile') renderProfile();
+            window.scrollTo(0,0);
+        }
+
+        function updateNav() {
+            const nav = document.getElementById('nav-right');
+            if(app.currentUser) {
+                nav.innerHTML = `
+                    <button onclick="showPage('profile')" class="text-indigo-400 font-bold px-5 py-2 bg-white/5 rounded-full border border-white/10 shadow-inner text-sm">฿${app.currentUser.balance.toLocaleString()}</button>
+                    ${app.currentUser.role==='admin' ? '<button onclick="showPage(\'admin\')" class="btn-main px-5 py-2 rounded-full text-[10px] uppercase">Admin</button>' : ''}
+                `;
+            } else {
+                nav.innerHTML = `<button onclick="showPage('auth')" class="btn-main px-12 py-2 rounded-full font-bold uppercase text-xs tracking-widest">Login</button>`;
+            }
+        }
+
+        function toggleAuth() {
+            app.isLogin = !app.isLogin;
+            document.getElementById('auth-title').innerText = app.isLogin ? 'LOGIN' : 'SIGN UP';
+            document.getElementById('auth-toggle-text').innerText = app.isLogin ? 'ยังไม่มีบัญชี? สมัครที่นี่' : 'มีบัญชีแล้ว? เข้าสู่ระบบ';
+        }
+
+        function handleAuth() {
+            const u = document.getElementById('auth-user').value, p = document.getElementById('auth-pass').value;
+            if(!u || !p) return alert('กรุณากรอกข้อมูลให้ครบ');
+            if(app.isLogin) {
+                const f = app.users.find(x => x.user===u && x.pass===p);
+                if(f) { app.currentUser = f; updateNav(); showPage('home'); } else alert('ข้อมูลไม่ถูกต้อง');
+            } else {
+                if(app.users.find(x => x.user===u)) return alert('ชื่อผู้ใช้นี้ถูกใช้งานแล้ว');
+                app.users.push({user:u, pass:p, balance:0, role:'user'});
+                save(); alert('สมัครสมาชิกสำเร็จ!'); toggleAuth();
+            }
+        }
+
+        function renderHome() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = app.products.map(p => `
+                <div class="product-card p-3 shadow-lg">
+                    <img src="${p.img}" class="w-full aspect-square object-cover rounded-[25px] mb-3 bg-slate-800" onerror="this.src='https://via.placeholder.com/300?text=No+Image'">
+                    <h3 class="text-[13px] font-bold truncate px-1">${p.name}</h3>
+                    <div class="flex justify-between items-center mt-4 px-1">
+                        <span class="text-indigo-400 font-black text-sm">฿${p.price.toLocaleString()}</span>
+                        <button onclick="buyProduct(${p.id})" class="btn-main px-4 py-1.5 rounded-xl text-[9px] uppercase tracking-tighter">ซื้อเลย</button>
+                    </div>
+                </div>
+            `).join('') || '<div class="col-span-full py-24 text-slate-600 text-center italic text-sm">กำลังอัปเดตสินค้าเร็วๆ นี้...</div>';
+        }
+
+        function buyProduct(id) {
+            if(!app.currentUser) return showPage('auth');
+            const p = app.products.find(x => x.id === id);
+            if(app.currentUser.balance < p.price) return alert('ขออภัย! ยอดเงินคงเหลือไม่เพียงพอ');
+            if(confirm(`ยืนยันการสั่งซื้อ: ${p.name}?`)) {
+                app.currentUser.balance -= p.price; save(); updateNav();
+                alert(`✅ การสั่งซื้อสำเร็จ!\nรหัสไอเทม: ${p.code}`);
+            }
+        }
+
+        function addProduct() {
+            const n = document.getElementById('adm-p-name').value, 
+                  pr = Number(document.getElementById('adm-p-price').value), 
+                  im = document.getElementById('adm-p-img').value || '', 
+                  c = document.getElementById('adm-p-code').value;
+            if(!n || !pr || !c) return alert('กรอกข้อมูลสินค้าไม่ครบ');
+            app.products.push({id: Date.now(), name:n, price:pr, img:im, code:c});
+            save(); alert('ลงสินค้าเรียบร้อย!'); showPage('home');
+        }
+
+        function addMoney() {
+            const u = document.getElementById('adm-target-user').value, 
+                  a = Number(document.getElementById('adm-amount').value), 
+                  f = app.users.find(x => x.user===u);
+            if(f) { f.balance += a; save(); alert(`เติมเงินให้ ${u} สำเร็จ!`); updateNav(); } else alert('ไม่พบชื่อผู้ใช้นี้ในระบบ');
+        }
+
+        function renderProfile() {
+            document.getElementById('pro-name').innerText = app.currentUser.user;
+            document.getElementById('pro-balance').innerText = app.currentUser.balance.toLocaleString();
+        }
+
+        function logout() { app.currentUser = null; location.reload(); }
+    </script>
+</body>
+</html>
